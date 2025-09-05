@@ -1,0 +1,28 @@
+// This is the constitution for our application's data.
+
+// 1. Generator: Create the TypeScript client for us.
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 2. Datasource: Connect to our Neon Postgres database using the .env file.
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 3. Models: Define the shape of our database tables.
+// We will start with a User model for our authentication system.
+
+model User {
+  // ---- Fields ----
+  id             String    @id @default(cuid())
+  name           String?
+  username       String    @unique
+  email          String    @unique
+  hashedPassword String
+  
+  // ---- Timestamps ----
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
