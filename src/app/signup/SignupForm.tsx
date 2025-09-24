@@ -1,18 +1,12 @@
 // src/app/signup/SignupForm.tsx
 "use client";
 
-import { useActionState } from "react"; // <-- CORRECTED IMPORT
+import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { signup, FormState } from "./actions";
 import { Input, Label } from "../components/ui/Form";
 import { Spinner } from "../components/ui/Spinner";
-import { useEffect } from "react";
 import { toast } from "react-toastify";
-
-const initialState: FormState = {
-  message: "",
-  success: false,
-};
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -24,7 +18,10 @@ function SubmitButton() {
 }
 
 export function SignupForm() {
-  const [state, formAction] = useActionState(signup, initialState); // <-- CORRECTED HOOK NAME
+  const [state, setState] = useState<FormState>({
+    message: "",
+    success: false,
+  });
 
   useEffect(() => {
     if (state?.message) {
@@ -37,7 +34,20 @@ export function SignupForm() {
   }, [state]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      action={async (formData: FormData) => {
+        try {
+          const result = await signup(formData);
+          setState(result);
+        } catch (error) {
+          setState({
+            message: "An error occurred during signup",
+            success: false,
+          });
+        }
+      }}
+      className="space-y-4"
+    >
       <div>
         <Label htmlFor="name">Name (Optional)</Label>
         <Input id="name" name="name" type="text" />

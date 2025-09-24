@@ -26,10 +26,10 @@ const Navbar = async () => {
                   Dashboard
                 </Link>
                 <Link href="/income" className="nav-link">
-                  Manage Income
+                  Income
                 </Link>
                 <Link href="/expenses" className="nav-link">
-                  See Expenses
+                  Expenses
                 </Link>
                 <LogoutButton />
               </>

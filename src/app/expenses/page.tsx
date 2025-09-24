@@ -34,16 +34,26 @@ export default async function ExpensesPage({
   // Derive a reliable userId even if session.user.id wasn't injected
   let userId = session.user?.id as string | undefined;
   if (!userId && session.user?.email) {
-    const dbUser = await prisma.user.findFirst({ where: { email: session.user.email } });
+    const dbUser = await prisma.user.findFirst({
+      where: { email: session.user.email },
+    });
     userId = dbUser?.id;
   }
   if (!userId) {
     redirect("/login");
   }
 
-  const currentPage = Number(searchParams?.page || "1");
-  const { details, categoryId, minAmount, maxAmount, startDate, endDate } =
-    searchParams || {};
+  // Await searchParams before using them
+  const params = await Promise.resolve(searchParams);
+
+  // Default values if params are undefined
+  const currentPage = Number(params?.page || "1");
+  const details = params?.details;
+  const categoryId = params?.categoryId;
+  const minAmount = params?.minAmount;
+  const maxAmount = params?.maxAmount;
+  const startDate = params?.startDate;
+  const endDate = params?.endDate;
 
   const where: Prisma.ExpenseWhereInput = {
     userId: userId!,
@@ -59,13 +69,17 @@ export default async function ExpensesPage({
     where.amount = { gte: Number(minAmount) };
   }
   if (maxAmount) {
-    where.amount = Object.assign(where.amount || {}, { lte: Number(maxAmount) });
+    where.amount = Object.assign(where.amount || {}, {
+      lte: Number(maxAmount),
+    });
   }
   if (startDate) {
     where.createdAt = { gte: new Date(startDate) };
   }
   if (endDate) {
-    where.createdAt = Object.assign(where.createdAt || {}, { lte: new Date(endDate) });
+    where.createdAt = Object.assign(where.createdAt || {}, {
+      lte: new Date(endDate),
+    });
   }
 
   const expenses = await prisma.expense.findMany({
@@ -97,9 +111,20 @@ export default async function ExpensesPage({
   });
 
   const createPageURL = (pageNumber: number) => {
-    const params = new URLSearchParams(searchParams as Record<string, string>);
-    params.set("page", pageNumber.toString());
-    return `/expenses?${params.toString()}`;
+    const urlParams = new URLSearchParams();
+
+    // Add current search params
+    if (details) urlParams.set("details", details);
+    if (categoryId) urlParams.set("categoryId", categoryId);
+    if (minAmount) urlParams.set("minAmount", minAmount);
+    if (maxAmount) urlParams.set("maxAmount", maxAmount);
+    if (startDate) urlParams.set("startDate", startDate);
+    if (endDate) urlParams.set("endDate", endDate);
+
+    // Set the page number
+    urlParams.set("page", pageNumber.toString());
+
+    return `/expenses?${urlParams.toString()}`;
   };
 
   return (
