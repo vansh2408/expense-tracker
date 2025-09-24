@@ -8,6 +8,7 @@ import { FilterForm } from "./FilterForm";
 import { format } from "date-fns";
 import { deleteExpense } from "./actions";
 import { DeleteButton } from "../components/ui/DeleteButton";
+import ExportButtons from "./ExportButtons";
 import Link from "next/link";
 import { Prisma } from "@prisma/client";
 
@@ -149,6 +150,17 @@ export default async function ExpensesPage({
 
         <div className="lg:col-span-2 space-y-8">
           <FilterForm categories={categories} />
+          {(details ||
+            categoryId ||
+            minAmount ||
+            maxAmount ||
+            startDate ||
+            endDate) && (
+            <ExportButtons
+              records={expenses}
+              total={expenses.reduce((sum, e) => sum + e.amount, 0)}
+            />
+          )}
           <div className="p-6 card-border-thick">
             <h2 className="heading-subsection mb-4">Recent Expenses</h2>
             <ul className="space-y-4">

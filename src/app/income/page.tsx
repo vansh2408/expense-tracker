@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { IncomeForm } from "./IncomeForm";
 import { FilterForm } from "./FilterForm";
+import ExportButtons from "./ExportButtons";
 import { format } from "date-fns";
 import { deleteIncome } from "./actions";
 import { DeleteButton } from "../components/ui/DeleteButton";
@@ -136,6 +137,12 @@ export default async function IncomePage({
 
         <div className="lg:col-span-2 space-y-8">
           <FilterForm />
+          {(source || minAmount || maxAmount || startDate || endDate) && (
+            <ExportButtons
+              records={incomes}
+              total={incomes.reduce((sum, i) => sum + i.amount, 0)}
+            />
+          )}
           <div className="p-6 card-border-thick">
             <h2 className="heading-subsection mb-4">Recent Incomes</h2>
             <ul className="space-y-4">
