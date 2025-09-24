@@ -1,6 +1,8 @@
 "use client";
 import React from "react";
+
 import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export default function ExportButtons({
   records,
@@ -9,28 +11,37 @@ export default function ExportButtons({
   records: any[];
   total: number;
 }) {
-  // Download PDF
+  // Download PDF with beautiful table
   const handleDownload = () => {
     const doc = new jsPDF({ format: "a4" });
-    doc.setFontSize(16);
+    doc.setFontSize(18);
     doc.text("Expense Records", 14, 20);
-    let y = 35;
-    doc.setFontSize(12);
-    records.forEach((r, i) => {
-      doc.text(
-        `${i + 1}. ${r.details} | ${r.amount} | ${
-          r.category?.name || "-"
-        } | ${new Date(r.createdAt).toLocaleDateString()}`,
-        14,
-        y
-      );
-      y += 10;
-      if (y > 270) {
-        doc.addPage();
-        y = 20;
-      }
+
+    const table: any = autoTable(doc, {
+      startY: 30,
+      head: [["#", "Details", "Amount", "Category", "Date"]],
+      body: records.map((r, i) => [
+        i + 1,
+        r.details,
+        r.amount,
+        r.category?.name || "-",
+        new Date(r.createdAt).toLocaleDateString(),
+      ]),
+      theme: "grid",
+      headStyles: {
+        fillColor: [220, 53, 69],
+        textColor: 255,
+        fontStyle: "bold",
+      },
+      styles: { fontSize: 12 },
+      alternateRowStyles: { fillColor: [255, 240, 240] },
+      margin: { left: 14, right: 14 },
     });
-    doc.text(`Total: ${total.toFixed(2)}`, 14, y + 10);
+
+    // Place total at the bottom of the page
+    const pageHeight = doc.internal.pageSize.getHeight();
+    doc.setFontSize(14);
+    doc.text(`Total: ${total.toFixed(2)}`, 14, pageHeight - 20);
     doc.save("expenses.pdf");
   };
 
