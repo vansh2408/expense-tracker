@@ -55,9 +55,6 @@ export async function signup(formData: FormData): Promise<FormState> {
       },
     });
 
-    // 6. Redirect the user to the login page after a successful signup.
-    redirect("/login");
-
     return {
       message: "Account created successfully!",
       success: true,
