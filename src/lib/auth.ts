@@ -11,14 +11,15 @@ export const authOptions: AuthOptions = {
   },
   callbacks: {
     async jwt({ token, user }) {
-      if (user && (user as any).id) {
-        (token as any).id = (user as any).id;
+      if (user && typeof (user as { id?: unknown }).id !== "undefined") {
+        (token as { id?: unknown }).id = (user as { id?: unknown }).id;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = (token as any).id as string | undefined;
+        (session.user as { id?: unknown }).id = (token as { id?: unknown })
+          .id as string | undefined;
       }
       return session;
     },
@@ -62,7 +63,7 @@ export const authOptions: AuthOptions = {
           // 5. If the password is correct, return the user object.
           // IMPORTANT: Never return the password hash.
           const { hashedPassword, ...userWithoutPassword } = user;
-          return { ...userWithoutPassword } as any;
+          return { ...userWithoutPassword };
         }
 
         // 6. If the password is not correct, deny login.

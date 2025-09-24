@@ -5,7 +5,6 @@ import { PrismaClient } from "@prisma/client";
 declare global {
   // We use `var` here because `let` and `const` have block-scoping rules
   // that don't work with this global declaration pattern.
-  // eslint-disable-next-line no-var
   var prisma: PrismaClient | undefined;
 }
 

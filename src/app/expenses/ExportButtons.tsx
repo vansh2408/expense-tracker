@@ -4,11 +4,18 @@ import React from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
+export type ExpenseRecord = {
+  details: string;
+  amount: number;
+  category?: { name?: string };
+  createdAt: string | Date;
+};
+
 export default function ExportButtons({
   records,
   total,
 }: {
-  records: any[];
+  records: ExpenseRecord[];
   total: number;
 }) {
   // Download PDF with beautiful table
@@ -17,7 +24,7 @@ export default function ExportButtons({
     doc.setFontSize(18);
     doc.text("Expense Records", 14, 20);
 
-    const table: any = autoTable(doc, {
+    autoTable(doc, {
       startY: 30,
       head: [["#", "Details", "Amount", "Category", "Date"]],
       body: records.map((r, i) => [

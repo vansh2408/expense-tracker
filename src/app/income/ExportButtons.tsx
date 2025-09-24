@@ -5,11 +5,17 @@ import React from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
+export type IncomeRecord = {
+  source: string;
+  amount: number;
+  createdAt: string | Date;
+};
+
 export default function ExportButtons({
   records,
   total,
 }: {
-  records: any[];
+  records: IncomeRecord[];
   total: number;
 }) {
   // Download PDF with beautiful table
@@ -18,7 +24,7 @@ export default function ExportButtons({
     doc.setFontSize(18);
     doc.text("Income Records", 14, 20);
 
-    const table: any = autoTable(doc, {
+    autoTable(doc, {
       startY: 30,
       head: [["#", "Source", "Amount", "Date"]],
       body: records.map((r, i) => [
@@ -38,11 +44,11 @@ export default function ExportButtons({
       margin: { left: 14, right: 14 },
     });
 
-  // Place total at the bottom of the page
-  const pageHeight = doc.internal.pageSize.getHeight();
-  doc.setFontSize(14);
-  doc.text(`Total: ${total.toFixed(2)}`, 14, pageHeight - 20);
-  doc.save("income.pdf");
+    // Place total at the bottom of the page
+    const pageHeight = doc.internal.pageSize.getHeight();
+    doc.setFontSize(14);
+    doc.text(`Total: ${total.toFixed(2)}`, 14, pageHeight - 20);
+    doc.save("income.pdf");
   };
 
   // WhatsApp share (as text summary)
