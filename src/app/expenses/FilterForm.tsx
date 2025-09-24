@@ -3,18 +3,40 @@
 
 import { Input, Label } from "../components/ui/Form";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import { Spinner } from "../components/ui/Spinner";
 import { Category } from "@prisma/client";
 
 export function FilterForm({ categories }: { categories: Category[] }) {
+  // Dropdown state and ref for categories
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setDropdownOpen(false);
+      }
+    }
+    if (dropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [dropdownOpen]);
   const searchParams = useSearchParams();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const [filters, setFilters] = useState({
     details: searchParams.get("details") || "",
-    categoryId: searchParams.get("categoryId") || "",
+    categoryIds:
+      searchParams.get("categoryIds")?.split(",").filter(Boolean) || [],
     minAmount: searchParams.get("minAmount") || "",
     maxAmount: searchParams.get("maxAmount") || "",
     startDate: searchParams.get("startDate") || "",
@@ -24,18 +46,33 @@ export function FilterForm({ categories }: { categories: Category[] }) {
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    setFilters({
-      ...filters,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value, type } = e.target;
+    if (name === "categoryIds") {
+      const checked = (e.target as HTMLInputElement).checked;
+      let newCategories = [...filters.categoryIds];
+      if (checked) {
+        newCategories.push(value);
+      } else {
+        newCategories = newCategories.filter((id) => id !== value);
+      }
+      setFilters({ ...filters, categoryIds: newCategories });
+    } else {
+      setFilters({ ...filters, [name]: value });
+    }
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const params = new URLSearchParams(searchParams.toString());
     Object.entries(filters).forEach(([key, value]) => {
-      if (value) {
-        params.set(key, value);
+      if (key === "categoryIds") {
+        if ((value as string[]).length > 0) {
+          params.set("categoryIds", (value as string[]).join(","));
+        } else {
+          params.delete("categoryIds");
+        }
+      } else if (value) {
+        params.set(key, String(value));
       } else {
         params.delete(key);
       }
@@ -61,23 +98,66 @@ export function FilterForm({ categories }: { categories: Category[] }) {
             onChange={handleInputChange}
           />
         </div>
-        <div>
-          <Label htmlFor="categoryId">Category</Label>
-          <select
-            id="categoryId"
-            name="categoryId"
-            value={filters.categoryId}
-            onChange={handleInputChange}
-            className="w-full p-2 mt-1 rounded-md border bg-card text-foreground"
+        <div className="relative" ref={dropdownRef}>
+          <Label>Categories</Label>
+          <button
+            type="button"
+            className="w-full p-2 mt-1 rounded-md border bg-card text-foreground flex justify-between items-center"
+            onClick={() => setDropdownOpen((open) => !open)}
+            style={{ minHeight: "40px" }}
           >
-            <option value="">All Categories</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            {filters.categoryIds.length > 0
+              ? categories
+                  .filter((cat) => filters.categoryIds.includes(cat.id))
+                  .map((cat) => cat.name)
+                  .join(", ")
+              : "Select categories..."}
+            <span className="ml-2">▼</span>
+          </button>
+          {dropdownOpen && (
+            <div
+              className="absolute z-10 mt-1 w-full bg-card border border-border-default rounded shadow-lg max-h-60 overflow-y-auto"
+              style={{ minWidth: "200px" }}
+            >
+              {/* Select All Checkbox */}
+              <label className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-primary/10 border-b border-border-default">
+                <input
+                  type="checkbox"
+                  checked={filters.categoryIds.length === categories.length}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setFilters({
+                        ...filters,
+                        categoryIds: categories.map((cat) => cat.id),
+                      });
+                    } else {
+                      setFilters({ ...filters, categoryIds: [] });
+                    }
+                  }}
+                  className="accent-primary"
+                />
+                <span>Select All</span>
+              </label>
+              {categories.map((category) => (
+                <label
+                  key={category.id}
+                  className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-primary/10"
+                >
+                  <input
+                    type="checkbox"
+                    name="categoryIds"
+                    value={category.id}
+                    checked={filters.categoryIds.includes(category.id)}
+                    onChange={handleInputChange}
+                    className="accent-primary"
+                  />
+                  <span>{category.name}</span>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
+
         <div>
           <Label htmlFor="minAmount">Min Amount</Label>
           <Input
