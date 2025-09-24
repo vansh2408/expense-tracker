@@ -9,6 +9,20 @@ export const authOptions: AuthOptions = {
   session: {
     strategy: "jwt",
   },
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user && (user as any).id) {
+        (token as any).id = (user as any).id;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        (session.user as any).id = (token as any).id as string | undefined;
+      }
+      return session;
+    },
+  },
   // We are defining only one authentication provider: username and password.
   providers: [
     CredentialsProvider({
@@ -48,7 +62,7 @@ export const authOptions: AuthOptions = {
           // 5. If the password is correct, return the user object.
           // IMPORTANT: Never return the password hash.
           const { hashedPassword, ...userWithoutPassword } = user;
-          return userWithoutPassword;
+          return { ...userWithoutPassword } as any;
         }
 
         // 6. If the password is not correct, deny login.
@@ -60,7 +74,7 @@ export const authOptions: AuthOptions = {
   pages: {
     signIn: "/login",
   },
-  // **IMPORTANT**: You must have an AUTH_SECRET in your .env file.
+  // **IMPORTANT**: You must set NEXTAUTH_SECRET in your .env (used by API & middleware)
   // Generate one with `openssl rand -base64 32`
-  secret: process.env.AUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET,
 };

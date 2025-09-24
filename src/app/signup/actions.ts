@@ -5,15 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 
-export interface FormState {
-  message: string;
-  success: boolean;
-}
-
-export async function signup(
-  prevState: FormState,
-  formData: FormData
-): Promise<FormState> {
+export async function signup(formData: FormData): Promise<void> {
   // 1. Extract data from the form.
   const name = formData.get("name") as string;
   const username = formData.get("username") as string;
@@ -22,10 +14,7 @@ export async function signup(
 
   // 2. Basic validation.
   if (!username || !email || !password) {
-    return {
-      message: "Please provide all required fields.",
-      success: false,
-    };
+    throw new Error("Please provide all required fields.");
   }
 
   try {
@@ -37,10 +26,7 @@ export async function signup(
     });
 
     if (existingUser) {
-      return {
-        message: "A user with this email or username already exists.",
-        success: false,
-      };
+      throw new Error("A user with this email or username already exists.");
     }
 
     // 4. Hash the password for security. NEVER store plain-text passwords.
@@ -59,10 +45,7 @@ export async function signup(
     // 6. Redirect the user to the login page after a successful signup.
   } catch (error) {
     console.error(error);
-    return {
-      message: "Database error: Failed to sign up.",
-      success: false,
-    };
+    throw new Error("Database error: Failed to sign up.");
   }
   redirect("/login");
 }

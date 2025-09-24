@@ -27,8 +27,17 @@ export default async function ExpensesPage({
   };
 }) {
   const session = await getServerSession(authOptions);
+  if (!session) {
+    redirect("/login");
+  }
 
-  if (!session?.user?.id) {
+  // Derive a reliable userId even if session.user.id wasn't injected
+  let userId = session.user?.id as string | undefined;
+  if (!userId && session.user?.email) {
+    const dbUser = await prisma.user.findFirst({ where: { email: session.user.email } });
+    userId = dbUser?.id;
+  }
+  if (!userId) {
     redirect("/login");
   }
 
@@ -37,7 +46,7 @@ export default async function ExpensesPage({
     searchParams || {};
 
   const where: Prisma.ExpenseWhereInput = {
-    userId: session.user.id,
+    userId: userId!,
   };
 
   if (details) {
@@ -76,7 +85,7 @@ export default async function ExpensesPage({
   const totalPages = Math.ceil(totalExpenses / PAGE_SIZE);
 
   const allExpenses = await prisma.expense.findMany({
-    where: { userId: session.user.id },
+    where: { userId: userId! },
   });
   const totalExpense = allExpenses.reduce(
     (sum, expense) => sum + expense.amount,
@@ -84,7 +93,7 @@ export default async function ExpensesPage({
   );
 
   const categories = await prisma.category.findMany({
-    where: { userId: session.user.id },
+    where: { userId: userId! },
   });
 
   const createPageURL = (pageNumber: number) => {
@@ -143,6 +152,7 @@ export default async function ExpensesPage({
                       </Link>
                       <form
                         action={async () => {
+                          "use server";
                           await deleteExpense(expense.id);
                         }}
                       >

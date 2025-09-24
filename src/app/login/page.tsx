@@ -34,14 +34,14 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 text-white">
-      <div className="w-full max-w-md p-8 space-y-6 bg-gray-800 rounded-lg shadow-md">
-        <h1 className="text-3xl font-bold text-center">Login</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
+      <div className="w-full max-w-md p-8 space-y-6 card-border-thick">
+        <h1 className="heading-section text-center">Login</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
               htmlFor="login"
-              className="block text-sm font-medium text-gray-300"
+              className="block text-sm font-medium text-muted-foreground"
             >
               Email or Username
             </label>
@@ -50,13 +50,13 @@ export default function LoginPage() {
               name="login"
               type="text"
               required
-              className="w-full p-2 mt-1 bg-gray-700 border border-gray-600 rounded-md"
+              className="w-full p-2 mt-1 rounded-md border bg-card text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors duration-200"
             />
           </div>
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-gray-300"
+              className="block text-sm font-medium text-muted-foreground"
             >
               Password
             </label>
@@ -65,15 +65,15 @@ export default function LoginPage() {
               name="password"
               type="password"
               required
-              className="w-full p-2 mt-1 bg-gray-700 border border-gray-600 rounded-md"
+              className="w-full p-2 mt-1 rounded-md border bg-card text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors duration-200"
             />
           </div>
           {error && (
-            <p className="text-red-500 text-sm font-semibold">{error}</p>
+            <p className="text-danger text-sm font-semibold">{error}</p>
           )}
           <button
             type="submit"
-            className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-md font-semibold text-white"
+            className="w-full btn btn-primary"
           >
             Login
           </button>

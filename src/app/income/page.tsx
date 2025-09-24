@@ -26,8 +26,17 @@ export default async function IncomePage({
   };
 }) {
   const session = await getServerSession(authOptions);
+  if (!session) {
+    redirect("/login");
+  }
 
-  if (!session?.user?.id) {
+  // Derive a reliable userId even if session.user.id wasn't injected
+  let userId = session.user?.id as string | undefined;
+  if (!userId && session.user?.email) {
+    const dbUser = await prisma.user.findFirst({ where: { email: session.user.email } });
+    userId = dbUser?.id;
+  }
+  if (!userId) {
     redirect("/login");
   }
 
@@ -35,7 +44,7 @@ export default async function IncomePage({
   const { source, minAmount, maxAmount, startDate, endDate } = searchParams || {};
 
   const where: Prisma.IncomeWhereInput = {
-    userId: session.user.id,
+    userId: userId!,
   };
 
   if (source) {
@@ -68,7 +77,7 @@ export default async function IncomePage({
   const totalPages = Math.ceil(totalIncomes / PAGE_SIZE);
 
   const allIncomes = await prisma.income.findMany({
-    where: { userId: session.user.id },
+    where: { userId: userId! },
   });
   const totalIncome = allIncomes.reduce((sum, income) => sum + income.amount, 0);
 
@@ -126,6 +135,7 @@ export default async function IncomePage({
                       </Link>
                       <form
                         action={async () => {
+                          "use server";
                           await deleteIncome(income.id);
                         }}
                       >

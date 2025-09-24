@@ -1,26 +1,322 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
 
+/* Dark mode variant */
+@custom-variant dark (&:is(.dark *));
+
+/* Tailwind theme mappings */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-heading-foreground: var(--heading-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+
+  --color-button-background: var(--button-background);
+  --color-button-foreground: var(--button-foreground);
+
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+
+  --color-btn-outline-foreground: var(--btn-outline-foreground);
+  --color-btn-outline-border: var(--btn-outline-border);
+  --color-btn-outline-hover-background: var(--btn-outline-hover-background);
+  --color-btn-outline-hover-foreground: var(--btn-outline-hover-foreground);
+
+  --color-label: var(--label);
+  --color-label-foreground: var(--label-foreground);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+
+  --color-footer-background: var(--footer-background);
+  --color-footer-heading-foreground: var(--footer-heading-foreground);
+  --color-footer-text-foreground: var(--footer-text-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+
+  --font-sans: var(--font-dm-sans), sans-serif;
+  --font-heading: var(--font-fustat), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Light Mode */
+:root {
+  /* Backgrounds */
+  --background: #fdfdff;
+  --foreground: #222222;
+
+  /* Brand Colors */
+  --primary: #f68934;
+  --primary-foreground: #ffffff;
+
+  --secondary: #363636;
+
+  /* Cards & Sections */
+  --card: #fdfdff;
+  --card-foreground: #222222;
+  --section-border: #dadada;
+
+  /* Text colors */
+  --muted-foreground: #555555;
+  --heading-foreground: #222222;
+  --accent: #363636;
+
+  /* Buttons / Links */
+  --button-background: #f68934;
+  --button-foreground: #ffffff;
+  --link: #f68934;
+  --link-hover: #d9731f;
+
+  /* Outline buttons */
+  --btn-outline-foreground: #212121;
+  --btn-outline-border: #f68934;
+  --btn-outline-hover-background: var(--primary);
+  --btn-outline-hover-foreground: var(--primary-foreground);
+
+  /* label */
+  --label: #eeeef4;
+  --label-foreground: #a7a7a7;
+
+  /* Borders / Lines */
+  --border-subtle: #f3f4f6;
+  --border-default: #d1d5db;
+  --border-strong: #dadada;
+
+  /* Footer */
+  --footer-background: #fdfdff;
+  --footer-heading-foreground: #212121;
+  --footer-text-foreground: #393939;
+
+  /* Status colors */
+  --success: #16a34a;
+  --success-foreground: #ffffff;
+  --warning: #facc15;
+  --warning-foreground: #1a1a1a;
+  --error: #dc2626;
+  --error-foreground: #ffffff;
+}
+
+/* Dark Mode */
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+
+  --muted-foreground: oklch(0.708 0 0);
+  --heading-foreground: oklch(0.985 0 0);
+  --accent: oklch(0.269 0 0);
+
+  --button-background: oklch(0.922 0 0);
+  --button-foreground: oklch(0.205 0 0);
+
+  --link: oklch(0.922 0 0);
+  --link-hover: oklch(0.696 0.17 162.48);
+
+  --btn-outline-foreground: oklch(0.985 0 0);
+  --btn-outline-border: oklch(0.922 0 0);
+  --btn-outline-hover-background: oklch(0.922 0 0);
+  --btn-outline-hover-foreground: oklch(0.205 0 0);
+
+  --label: oklch(0.269 0 0);
+  --label-foreground: oklch(0.708 0 0);
+
+  --border-subtle: oklch(0.205 0 0);
+  --border-default: oklch(1 0 0 / 10%);
+  --border-strong: oklch(0.556 0 0);
+
+  --footer-background: oklch(0.145 0 0);
+  --footer-heading-foreground: oklch(0.985 0 0);
+  --footer-text-foreground: oklch(0.708 0 0);
+
+  --success: #16a34a;
+  --success-foreground: #ffffff;
+  --warning: #facc15;
+  --warning-foreground: #1a1a1a;
+  --error: #dc2626;
+  --error-foreground: #ffffff;
+}
+
+/* --- REFACTORED BASE LAYER --- */
+/*
+  GOAL: To provide minimal, sensible defaults for raw HTML elements.
+  This layer should be non-opinionated and never style a component.
+*/
+@layer base {
+  * {
+    @apply border-border-default;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  /*
+    NEW HEADING DEFAULTS:
+    Headings now only share a font-family and a default color.
+    Size, weight, line-height, etc., will be applied via utility or component classes.
+    This makes them flexible starting points, not finished components.
+  */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading text-heading-foreground;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* small heading above the main section heading */
+  .eyebrow-heading {
+    @apply text-sm font-semibold uppercase tracking-wider text-foreground;
+  }
+
+  /* FOR YOUR NAVBAR TEXT! */
+  .nav-link {
+    @apply text-base font-medium text-heading-foreground transition-colors duration-200;
+  }
+
+  .nav-link:hover {
+    @apply text-primary;
+  }
+
+  .nav-link-active {
+    @apply text-primary font-semibold;
+  }
+}
+
+@theme inline {
+  /* ... your existing variables like --color-background ... */
+
+  /* --- VERIFY THESE VALUES FOR THE CARD --- */
+  --radius-card: 13px; /* Generates .rounded-card */
+  --shadow-card: 0 3px 8px 0 #c1c1cc; /* Generates .shadow-card */
+  --shadow-card-hover: 0 6px 12px 0 #c1c1cc; /* Generates .shadow-card-hover */
+
+  /*
+    THE NEW FIX: Let's name the color simply 'card'.
+    This will create a color in the palette named 'card'.
+  */
+  --color-card-border-custom: #d0d0db;
+}
+
+/* --- NEW & IMPROVED COMPONENT LAYER --- */
+/*
+  GOAL: To create reusable, named styles for specific UI components.
+*/
+@layer components {
+  /* --- TYPOGRAPHY COMPONENTS --- */
+
+  /**
+   * For the main hero title (e.g., H1). done
+   */
+  .heading-display {
+    @apply font-bold leading-tight text-4xl md:text-5xl lg:text-[52.71px];
+  }
+
+  /**
+   * For main section titles (e.g., H2). done
+   * Starts at 3xl and scales up to 4xl on medium screens.
+   */
+  .heading-section {
+    @apply font-bold leading-tight tracking-tight text-3xl md:text-4xl;
+  }
+
+  /**
+   * For smaller, sub-section or card titles (e.g., H3). done
+   */
+  .heading-subsection {
+    @apply font-bold text-2xl md:text-[23px];
+  }
+
+  /* done #363636 */
+  .eyebrow-heading {
+    @apply font-sans text-sm font-semibold uppercase tracking-wider text-secondary;
+  }
+
+  /* done #555555 */
+  .paragraph {
+    @apply text-base leading-7 text-muted-foreground;
+  }
+
+  /**
+   * For subtitles or lead paragraphs that accompany a major heading.
+   * Starts at base size and scales up to lg on medium screens.
+   */
+  .subtitle {
+    @apply font-sans text-muted-foreground leading-relaxed text-base md:text-lg;
+  }
+
+  /* --- NAVIGATION COMPONENTS --- */
+
+  .nav-link {
+    @apply text-base font-medium text-heading-foreground transition-colors duration-200;
+  }
+  .nav-link:hover {
+    @apply text-primary;
+  }
+  .nav-link-active {
+    @apply font-semibold text-primary;
+  }
+
+  /* --- BUTTON COMPONENTS --- */
+
+  /* done */
+  .btn {
+    @apply inline-flex items-center justify-center rounded-[41px] text-base font-semibold transition-colors px-4 py-2 md:px-6 md:py-3 cursor-pointer;
+  }
+
+  /* done #f68934, #ffffff */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+
+  /**
+   * Secondary/Outline button style. Transparent background with a border.
+   */
+  .btn-outline {
+    @apply border border-btn-outline-border bg-transparent text-btn-outline-foreground hover:bg-btn-outline-hover-background hover:text-btn-outline-hover-foreground;
+  }
+  /* thicker card border */
+  .card-border-thick {
+    border-radius: 19px;
+
+    /* Outer thin gray line */
+    box-shadow: 0 0 0 1px #d0d0db,
+      /* Extra thick colored middle section */ 0 0 0 10px #e0e0eb,
+      /* Inner thin line */ 0 0 0 11px #d0d0db,
+      /* Drop shadow */ 0px 3px 8px #c1c1c0;
+
+    transition: all 0.2s ease-in-out;
+  }
+  .card-border-thick:hover {
+    box-shadow: 0 0 0 1px #b8b8c7, 0 0 0 10px #d4d4e0, 0 0 0 11px #b8b8c7,
+      0px 6px 16px rgba(193, 193, 192, 0.4);
+  }
 }
