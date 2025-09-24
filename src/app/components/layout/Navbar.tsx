@@ -1,11 +1,11 @@
 // src/components/layout/Navbar.tsx
 import Link from "next/link";
+import NavLinks from "./NavLinks";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import LogoutButton from "../auth/LogoutButton";
 
 const Navbar = async () => {
-  const session = await getServerSession(authOptions); // Use the new auth() helper
+  const session = await getServerSession(authOptions);
 
   return (
     <header className="bg-card border-b border-border-default">
@@ -19,31 +19,7 @@ const Navbar = async () => {
               Xpense
             </Link>
           </div>
-          <div className="flex items-center space-x-4">
-            {session ? (
-              <>
-                <Link href="/dashboard" className="nav-link">
-                  Dashboard
-                </Link>
-                <Link href="/income" className="nav-link">
-                  Income
-                </Link>
-                <Link href="/expenses" className="nav-link">
-                  Expenses
-                </Link>
-                <LogoutButton />
-              </>
-            ) : (
-              <>
-                <Link href="/login" className="nav-link">
-                  Login
-                </Link>
-                <Link href="/signup" className="btn btn-outline">
-                  Sign Up
-                </Link>
-              </>
-            )}
-          </div>
+          <NavLinks />
         </div>
       </nav>
     </header>
