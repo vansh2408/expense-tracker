@@ -5,8 +5,15 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 
-export async function signup(formData: FormData) {
-  console.log("DATABASE_URL inside Server Action:", process.env.DATABASE_URL);
+export interface FormState {
+  message: string;
+  success: boolean;
+}
+
+export async function signup(
+  prevState: FormState,
+  formData: FormData
+): Promise<FormState> {
   // 1. Extract data from the form.
   const name = formData.get("name") as string;
   const username = formData.get("username") as string;
@@ -15,34 +22,47 @@ export async function signup(formData: FormData) {
 
   // 2. Basic validation.
   if (!username || !email || !password) {
-    throw new Error("Please provide all required fields.");
+    return {
+      message: "Please provide all required fields.",
+      success: false,
+    };
   }
 
-  // 3. Check if a user with the same email or username already exists.
-  const existingUser = await prisma.user.findFirst({
-    where: {
-      OR: [{ email: email }, { username: username }],
-    },
-  });
+  try {
+    // 3. Check if a user with the same email or username already exists.
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        OR: [{ email: email }, { username: username }],
+      },
+    });
 
-  if (existingUser) {
-    // In a real app, you'd want to show a user-friendly error.
-    throw new Error("A user with this email or username already exists.");
+    if (existingUser) {
+      return {
+        message: "A user with this email or username already exists.",
+        success: false,
+      };
+    }
+
+    // 4. Hash the password for security. NEVER store plain-text passwords.
+    const hashedPassword = await bcrypt.hash(password, 10); // 10 is the "salt rounds"
+
+    // 5. Create the new user in your Neon database.
+    await prisma.user.create({
+      data: {
+        name,
+        username,
+        email,
+        hashedPassword,
+      },
+    });
+
+    // 6. Redirect the user to the login page after a successful signup.
+  } catch (error) {
+    console.error(error);
+    return {
+      message: "Database error: Failed to sign up.",
+      success: false,
+    };
   }
-
-  // 4. Hash the password for security. NEVER store plain-text passwords.
-  const hashedPassword = await bcrypt.hash(password, 10); // 10 is the "salt rounds"
-
-  // 5. Create the new user in your Neon database.
-  await prisma.user.create({
-    data: {
-      name,
-      username,
-      email,
-      hashedPassword,
-    },
-  });
-
-  // 6. Redirect the user to the login page after a successful signup.
   redirect("/login");
 }
