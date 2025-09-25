@@ -3,11 +3,13 @@
 
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { Spinner } from "../components/ui/Spinner";
 
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -17,20 +19,19 @@ export default function LoginPage() {
     const login = formData.get("login") as string;
     const password = formData.get("password") as string;
 
-    // We use the signIn function from next-auth/react.
-    const result = await signIn("credentials", {
-      redirect: false, // We handle the redirect manually.
-      login,
-      password,
-    });
+    startTransition(async () => {
+      const result = await signIn("credentials", {
+        redirect: false,
+        login,
+        password,
+      });
 
-    if (result?.error) {
-      // If there's an error, display it to the user.
-      setError("Invalid username/email or password.");
-    } else {
-      // If login is successful, redirect to the dashboard.
-      router.push("/dashboard");
-    }
+      if (result?.error) {
+        setError("Invalid username/email or password.");
+      } else {
+        router.push("/dashboard");
+      }
+    });
   };
 
   return (
@@ -74,8 +75,9 @@ export default function LoginPage() {
           <button
             type="submit"
             className="w-full btn btn-primary"
+            disabled={isPending}
           >
-            Login
+            {isPending ? <Spinner /> : "Login"}
           </button>
         </form>
       </div>
