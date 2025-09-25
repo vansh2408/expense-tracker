@@ -1,0 +1,34 @@
+# .github/workflows/gemini-cli.yml
+
+name: 'Gemini CLI in Actions'
+
+on:
+  workflow_dispatch: # Allows you to run it manually
+
+jobs:
+  run-gemini-cli:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step A: Install Go (the language Gemini CLI is built with)
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      # Step B: Install the Gemini CLI executable onto the runner
+      - name: Install Gemini CLI
+        run: go install github.com/google/generative-ai-go/cmd/gemini@latest
+
+      # Step C: Make the 'gemini' command available everywhere
+      - name: Add Go bin to PATH
+        run: echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+
+      # Step D: Run a command, feeding it the API key from Secrets
+      - name: Run a simple Gemini prompt
+        env:
+          # This line securely passes your secret to the CLI
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          gemini --version
+          gemini "Explain why GitHub Actions runners are ephemeral in one sentence."
