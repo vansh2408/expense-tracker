@@ -20,7 +20,7 @@ export default async function ExpensesPage({
   searchParams?: {
     page?: string;
     details?: string;
-    categoryId?: string;
+    categoryIds?: string;
     minAmount?: string;
     maxAmount?: string;
     startDate?: string;
@@ -50,7 +50,7 @@ export default async function ExpensesPage({
   // Default values if params are undefined
   const currentPage = Number(params?.page || "1");
   const details = params?.details;
-  const categoryId = params?.categoryId;
+  const categoryIds = params?.categoryIds?.split(",");
   const minAmount = params?.minAmount;
   const maxAmount = params?.maxAmount;
   const startDate = params?.startDate;
@@ -63,8 +63,8 @@ export default async function ExpensesPage({
   if (details) {
     where.details = { contains: details, mode: "insensitive" };
   }
-  if (categoryId) {
-    where.categoryId = categoryId;
+  if (categoryIds && categoryIds.length > 0) {
+    where.categoryId = { in: categoryIds };
   }
   if (minAmount) {
     where.amount = { gte: Number(minAmount) };
@@ -116,7 +116,7 @@ export default async function ExpensesPage({
 
     // Add current search params
     if (details) urlParams.set("details", details);
-    if (categoryId) urlParams.set("categoryId", categoryId);
+    if (categoryIds) urlParams.set("categoryIds", categoryIds.join(","));
     if (minAmount) urlParams.set("minAmount", minAmount);
     if (maxAmount) urlParams.set("maxAmount", maxAmount);
     if (startDate) urlParams.set("startDate", startDate);
@@ -151,7 +151,7 @@ export default async function ExpensesPage({
         <div className="lg:col-span-2 space-y-8">
           <FilterForm categories={categories} />
           {(details ||
-            categoryId ||
+            (categoryIds && categoryIds.length > 0) ||
             minAmount ||
             maxAmount ||
             startDate ||
